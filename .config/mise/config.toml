@@ -81,6 +81,7 @@ git-filter-repo = "latest"
 "github:earendil-works/pi" = "latest"
 "github:gruntwork-io/boilerplate" = "latest"
 "github:pre-commit/pre-commit" = "latest"
+"github:terraform-docs/terraform-docs" = "latest"
 
 [settings]
 experimental = true

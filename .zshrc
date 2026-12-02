@@ -22,11 +22,13 @@ setopt EXTENDED_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 # Use Emacs line editing even when EDITOR is nvim.
 bindkey -e
 
-autoload -Uz edit-command-line
+autoload -Uz edit-command-line history-search-end
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
-bindkey '^[[A' history-beginning-search-backward
-bindkey '^[[B' history-beginning-search-forward
+zle -N history-beginning-search-backward-end history-search-end
+zle -N history-beginning-search-forward-end history-search-end
+bindkey '^[[A' history-beginning-search-backward-end
+bindkey '^[[B' history-beginning-search-forward-end
 
 if [[ -d "$HOME/.docker/completions" ]]; then
 	fpath=("$HOME/.docker/completions" $fpath)
