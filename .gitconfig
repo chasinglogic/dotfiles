@@ -94,7 +94,7 @@
     pushInsteadOf = kde:
 
 [merge]
-	conflictstyle = diff3
+    conflictstyle = zdiff3
     ff = only
 [tag]
 	sort = version:refname
