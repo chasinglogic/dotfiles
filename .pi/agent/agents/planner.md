@@ -1,7 +1,6 @@
 ---
 name: planner
 description: Implementation Planner
-model: openai/gpt-5.6-sol
 thinking: high
 tools: read, grep, find, ls
 inheritProjectContext: true

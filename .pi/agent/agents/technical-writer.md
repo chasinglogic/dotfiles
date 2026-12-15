@@ -1,7 +1,6 @@
 ---
 name: technical-writer
 description: Technical Writer
-model: openai/gpt-5.6-luna
 thinking: low
 tools: read, grep, find, ls
 inheritProjectContext: true

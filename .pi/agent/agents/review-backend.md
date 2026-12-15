@@ -1,7 +1,6 @@
 ---
 name: review-backend
 description: Backend specialist review
-model: openai/gpt-5.6-luna
 thinking: high
 tools: read, grep, find, ls
 inheritProjectContext: true

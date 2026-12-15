@@ -82,6 +82,7 @@ git-filter-repo = "latest"
 "github:gruntwork-io/boilerplate" = "latest"
 "github:pre-commit/pre-commit" = "latest"
 "github:terraform-docs/terraform-docs" = "latest"
+"github:anomalyco/opencode" = "1.19.4"
 
 [settings]
 experimental = true

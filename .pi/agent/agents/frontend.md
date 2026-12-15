@@ -1,7 +1,6 @@
 ---
 name: frontend
 description: Frontend Engineer
-model: openai/gpt-5.6-terra
 thinking: medium
 tools: read, grep, find, ls, bash, edit, write
 inheritProjectContext: true

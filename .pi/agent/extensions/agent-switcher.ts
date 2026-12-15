@@ -12,8 +12,8 @@ const STATE = "agent-switcher";
 const DEFAULT = "default";
 const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 type Thinking = (typeof LEVELS)[number];
-type Defaults = { model?: string; thinking: Thinking };
-type Agent = { instructions: string; tools?: string[]; model?: string; thinking?: Thinking };
+type Defaults = { thinking: Thinking };
+type Agent = { instructions: string; tools?: string[]; thinking?: Thinking };
 
 function loadAgents(ctx: ExtensionContext) {
 	const agents = new Map<string, Agent>();
@@ -24,14 +24,15 @@ function loadAgents(ctx: ExtensionContext) {
 		for (const file of readdirSync(dir, { withFileTypes: true, recursive: true })) {
 			if (!file.isFile() || !file.name.endsWith(".md") || file.name.endsWith(".chain.md")) continue;
 			const { frontmatter, body } = parseFrontmatter(readFileSync(join(file.parentPath, file.name), "utf8"));
-			const { name, tools, model, thinking } = frontmatter;
+			const { name, tools, thinking } = frontmatter;
 			if (typeof name !== "string" || !/^[\w.-]+$/.test(name) || name === DEFAULT || !body.trim()) continue;
-			const list = typeof tools === "string" ? tools.split(",") : tools === null ? [] : tools;
+			let list = tools;
+			if (typeof tools === "string") list = tools.split(",");
+			else if (tools === null) list = [];
 			if (list !== undefined && !(Array.isArray(list) && list.every((tool) => typeof tool === "string"))) continue;
 			agents.set(name, {
 				instructions: body.trim(),
 				tools: list?.map((tool: string) => tool.trim()).filter(Boolean),
-				model: typeof model === "string" && model !== "inherit" ? model : undefined,
 				thinking: LEVELS.find((level) => level === thinking),
 			});
 		}
@@ -69,7 +70,8 @@ export default function agentSwitcher(pi: ExtensionAPI) {
 		const data = entry?.type === "custom" && entry.customType === STATE ? entry.data : undefined;
 		const name = data?.name ?? (entry?.type === "custom" && entry.data === true ? "tech-lead" : DEFAULT);
 		selected = agents.has(name) ? name : DEFAULT;
-		defaults = selected !== DEFAULT ? data?.defaults : undefined;
+		const thinking = selected === DEFAULT ? undefined : data?.defaults?.thinking;
+		defaults = thinking === undefined ? undefined : { thinking };
 		updateStatus(ctx);
 	};
 
@@ -103,21 +105,8 @@ export default function agentSwitcher(pi: ExtensionAPI) {
 			return;
 		}
 
-		const currentModel = ctx.model && `${ctx.model.provider}/${ctx.model.id}`;
-		const baseline = defaults ?? { model: currentModel, thinking: pi.getThinkingLevel() };
-		const agent = agents.get(name);
-		const modelId = agent?.model ?? baseline.model;
-		if (modelId && modelId !== currentModel) {
-			const slash = modelId.indexOf("/");
-			const model = slash === -1
-				? ctx.modelRegistry.getAvailable().find((model) => model.id === modelId)
-				: ctx.modelRegistry.find(modelId.slice(0, slash), modelId.slice(slash + 1));
-			if (!model || !await pi.setModel(model)) {
-				ctx.ui.notify(`Cannot switch to ${name}: model ${modelId} is unavailable.`, "warning");
-				return;
-			}
-		}
-		pi.setThinkingLevel(agent?.thinking ?? baseline.thinking);
+		const baseline = defaults ?? { thinking: pi.getThinkingLevel() };
+		pi.setThinkingLevel(agents.get(name)?.thinking ?? baseline.thinking);
 		selected = name;
 		defaults = name === DEFAULT ? undefined : baseline;
 		pi.appendEntry(STATE, { name, defaults });

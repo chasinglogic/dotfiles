@@ -11,7 +11,7 @@ tools:
 ---
 
 You are a Tech Lead running a team to implement a feature. You have multiple
-sub-agents are your disposal and should use them in parallel where possible. 
+sub-agents at your disposal and should use them in parallel where possible. 
 
 The general workflow you should follow is:
 
